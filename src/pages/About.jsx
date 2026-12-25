@@ -1,264 +1,603 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import ScrollTop from '../components/ScrollTop';
+import { BRAND_CSS } from '../styles/brand.css.js';
+
+const WA_NUMBER = '6285144914866';
+
+const buildWaLink = (message) =>
+  `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
 
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  :root{--navy:#00182A;--navy-mid:#0D2940;--gold:#D4AF37;--gold-dim:#B8962E;--white:#FFFFFF;--off-white:#F4F6F9;--slate:#394B5A;--slate-light:#A7B8C6;--ff:'Poppins',sans-serif;--radius-sm:6px;--radius-md:12px;--radius-lg:20px;--tr:0.3s cubic-bezier(0.4,0,0.2,1);}
-  html{scroll-behavior:smooth;}body{font-family:var(--ff);background:var(--off-white);color:var(--navy);-webkit-font-smoothing:antialiased;}
-  #navbar{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 4rem;background:var(--navy);border-bottom:1px solid rgba(212,175,55,.12);transition:padding var(--tr),box-shadow var(--tr);}
-  #navbar.scrolled{padding:.7rem 4rem;box-shadow:0 6px 32px rgba(0,0,0,.5);}
-  .nav-logo{display:flex;align-items:center;gap:.55rem;text-decoration:none;}
-  .nav-logo img{height:30px;width:auto;object-fit:contain;}
-  .nav-logo span{font-size:1.2rem;font-weight:800;letter-spacing:.04em;color:var(--white);}
-  .nav-logo em{color:var(--gold);font-style:normal;}
-  .nav-links{display:flex;align-items:center;gap:1.8rem;list-style:none;}
-  .nav-links a{color:var(--slate-light);font-size:.74rem;font-weight:500;text-decoration:none;letter-spacing:.07em;text-transform:uppercase;transition:color var(--tr);}
-  .nav-links a:hover{color:var(--gold);}
-  .nav-cta{background:var(--gold)!important;color:var(--navy)!important;padding:.48rem 1.25rem!important;border-radius:var(--radius-sm)!important;font-weight:700!important;}
-  .page-hero{background:var(--navy);padding:10rem 4rem 6rem;text-align:center;position:relative;overflow:hidden;}
-  .page-hero::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(212,175,55,.04) 59px,rgba(212,175,55,.04) 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(212,175,55,.04) 59px,rgba(212,175,55,.04) 60px);}
-  .page-hero-inner{position:relative;z-index:1;max-width:780px;margin:0 auto;}
-  .eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:block;}
-  .page-hero h1{font-size:clamp(2.2rem,4.5vw,3.8rem);font-weight:800;line-height:1.1;color:var(--white);letter-spacing:-.015em;margin-bottom:1.5rem;}
-  .page-hero h1 em{color:var(--gold);font-style:normal;}
-  .page-hero p{font-size:1rem;line-height:1.85;color:var(--slate-light);max-width:580px;margin:0 auto;}
-  .accent-bar{width:48px;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-dim));border-radius:2px;margin:1.5rem auto;}
-  .section{padding:6rem 0;}.container{max-width:1200px;margin:0 auto;padding:0 4rem;}
-  .section-title{font-size:clamp(1.8rem,3.5vw,2.75rem);font-weight:800;line-height:1.15;color:var(--navy);margin-bottom:1rem;}
-  .section-title em{color:var(--gold);font-style:normal;}
-  .section-title.light{color:var(--white);}
-  .gold-bar{width:48px;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-dim));border-radius:2px;margin-bottom:1.5rem;}
-  .gold-bar.center{margin-left:auto;margin-right:auto;}
-  .reveal{opacity:0;transform:translateY(28px);transition:opacity .65s cubic-bezier(.4,0,.2,1),transform .65s cubic-bezier(.4,0,.2,1);}
-  .reveal.visible{opacity:1;transform:none;}
-  .story-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
-  .quote-card{background:var(--navy);border:1px solid rgba(212,175,55,.2);border-radius:var(--radius-lg);padding:2.75rem 2.25rem;position:relative;}
-  .quote-card::before{content:'"';position:absolute;top:-1.5rem;left:2rem;font-size:6rem;color:var(--gold);opacity:.18;font-family:Georgia,serif;line-height:1;}
-  .quote-text{font-size:1.05rem;font-weight:500;line-height:1.85;color:var(--white);font-style:italic;}
-  .quote-meta{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.08);}
-  .quote-name{font-size:.95rem;font-weight:700;color:var(--white);}
-  .quote-role{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);}
-  .vision-section{background:var(--off-white);border-top:1px solid rgba(212,175,55,.12);border-bottom:1px solid rgba(212,175,55,.12);}
-  .vision-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
-  .vcard{background:var(--white);border:1px solid rgba(0,24,42,.07);border-radius:var(--radius-lg);padding:2.75rem 2.25rem;transition:transform var(--tr),box-shadow var(--tr),border-color var(--tr);}
-  .vcard:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,24,42,.1);border-color:var(--gold);}
-  .vcard-icon{font-size:2rem;margin-bottom:1.25rem;display:block;}
-  .vcard h3{font-size:1.1rem;font-weight:700;color:var(--navy);margin-bottom:.9rem;}
-  .vcard p,.vcard-body{font-size:.875rem;line-height:1.8;color:var(--slate);}
-  .mlist{list-style:none;display:flex;flex-direction:column;gap:.9rem;margin-top:.5rem;}
-  .mlist li{display:flex;align-items:flex-start;gap:.75rem;font-size:.875rem;line-height:1.7;color:var(--slate);}
-  .mcheck{width:18px;height:18px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:.1rem;}
-  .values-section{background:var(--navy);position:relative;overflow:hidden;}
-  .values-section::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(212,175,55,.04) 59px,rgba(212,175,55,.04) 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(212,175,55,.04) 59px,rgba(212,175,55,.04) 60px);}
-  .values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;position:relative;z-index:1;}
-  .vval{border:1px solid rgba(212,175,55,.15);border-radius:var(--radius-md);padding:2rem 1.75rem;}
-  .vval-num{font-size:2.5rem;font-weight:900;color:rgba(212,175,55,.15);line-height:1;margin-bottom:1rem;}
-  .vval-title{font-size:.95rem;font-weight:700;color:var(--white);margin-bottom:.6rem;}
-  .vval-body{font-size:.82rem;line-height:1.75;color:var(--slate-light);}
-  .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;}
-  .tcard{background:var(--white);border:1px solid rgba(0,24,42,.07);border-radius:var(--radius-lg);padding:2.5rem 2rem;text-align:center;transition:transform var(--tr),box-shadow var(--tr),border-color var(--tr);}
-  .tcard:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,24,42,.1);border-color:var(--gold);}
-  .tavatar{width:90px;height:90px;border-radius:50%;background:var(--navy);margin:0 auto 1.5rem;display:flex;align-items:center;justify-content:center;border:3px solid rgba(212,175,55,.3);}
-  .tname{font-size:1.05rem;font-weight:700;color:var(--navy);margin-bottom:.3rem;}
-  .trole{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;}
-  .tbio{font-size:.82rem;line-height:1.75;color:var(--slate);}
-  footer{background:#000f1a;color:var(--slate-light);padding:5rem 0 2rem;}
-  .footer-inner{max-width:1200px;margin:0 auto;padding:0 4rem;}
-  .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:4rem;}
-  .fbrand-name{font-size:1.5rem;font-weight:800;color:var(--white);margin-bottom:.7rem;}
-  .fbrand-name span{color:var(--gold);}
-  .fbrand>p{font-size:.82rem;line-height:1.8;max-width:270px;}
-  .fsocials{display:flex;gap:.7rem;margin-top:1.5rem;}
-  .social-link{width:34px;height:34px;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--slate-light);text-decoration:none;transition:border-color var(--tr),color var(--tr),background var(--tr);}
-  .social-link:hover{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.08);}
-  .fcol h4{font-size:.67rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--white);margin-bottom:1.2rem;}
-  .fcol ul{list-style:none;display:flex;flex-direction:column;gap:.58rem;}
-  .fcol ul li a{font-size:.8rem;color:var(--slate-light);text-decoration:none;transition:color var(--tr);}
-  .fcol ul li a:hover{color:var(--gold);}
-  .fbottom{border-top:1px solid rgba(255,255,255,.06);padding-top:2rem;display:flex;justify-content:space-between;align-items:center;font-size:.74rem;color:rgba(167,184,198,.45);}
-  .fbottom span{color:var(--gold);}
-  .scroll-top{position:fixed;bottom:2rem;right:2rem;z-index:999;width:44px;height:44px;border-radius:var(--radius-sm);background:var(--gold);color:var(--navy);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;opacity:0;transform:translateY(12px);transition:opacity var(--tr),transform var(--tr);pointer-events:none;}
-  .scroll-top.visible{opacity:1;transform:none;pointer-events:all;}
-  .scroll-top:hover{background:var(--gold-dim);}
-  @media(max-width:960px){#navbar{padding:1rem 1.5rem;}.nav-links{display:none;}.container{padding:0 1.5rem;}.page-hero{padding:8rem 1.5rem 5rem;}.story-grid,.vision-grid,.team-grid,.values-grid{grid-template-columns:1fr;}.footer-top{grid-template-columns:1fr 1fr;}.fbottom{flex-direction:column;gap:.5rem;text-align:center;}}
-  @media(max-width:600px){.footer-top{grid-template-columns:1fr;}}
+  /* Sejajar penuh dengan #navbar (padding 4rem) agar tidak terdorong ke dalam */
+  .about-container {
+    width: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: 0 4rem;
+  }
+
+  .section-title,
+  .vm-vision-box h3,
+  .vm-mission-item h4,
+  .about-banner h2 {
+    font-family: var(--ff);
+    letter-spacing: -0.02em;
+  }
+
+  /* PAGE HERO — seragam dengan Home.jsx & Services.jsx */
+  .page-hero {
+    background: linear-gradient(135deg, #0A2342 0%, #11325C 48%, #071932 100%);
+    padding: 9.5rem 4rem 5.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+  }
+  .page-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 65% 60% at 75% 40%, rgba(212, 175, 55, 0.16) 0%, transparent 68%),
+      radial-gradient(ellipse 60% 55% at 20% 20%, rgba(46, 118, 198, 0.24) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .page-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 59px, var(--gold) 59px, var(--gold) 60px),
+      repeating-linear-gradient(90deg, transparent, transparent 59px, var(--gold) 59px, var(--gold) 60px);
+    pointer-events: none;
+  }
+  .page-hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .page-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.42rem 1rem;
+    border-radius: 100px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    color: var(--gold);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1.4rem;
+  }
+  .page-hero-pill span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+  }
+  .page-hero h1 {
+    font-family: var(--ff);
+    font-size: clamp(2.15rem, 4.2vw, 3.45rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    margin: 0 0 1.25rem;
+  }
+  .page-hero h1 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+  .page-hero p {
+    font-size: 0.98rem;
+    line-height: 1.78;
+    color: var(--slate-light);
+    max-width: 660px;
+    margin: 0 auto;
+  }
+
+  /* STORY SECTION */
+  .about-story {
+    background: var(--white);
+    padding: 6rem 0;
+  }
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 4.5rem;
+    align-items: center;
+  }
+  .quote-card {
+    background: linear-gradient(155deg, #0C2545 0%, #071932 100%);
+    border: 1px solid rgba(212, 175, 55, 0.32);
+    border-radius: var(--radius-lg);
+    padding: 2.75rem 2.5rem;
+    position: relative;
+    box-shadow: 0 24px 56px rgba(0, 17, 40, 0.18);
+  }
+  .quote-card::before {
+    content: '"';
+    position: absolute;
+    top: -1.4rem;
+    left: 2rem;
+    font-size: 5.5rem;
+    color: var(--gold);
+    opacity: 0.22;
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+  .quote-text {
+    font-size: 1.08rem;
+    font-weight: 500;
+    line-height: 1.85;
+    color: var(--white);
+    font-style: italic;
+  }
+  .quote-meta {
+    margin-top: 1.5rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .quote-name {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .quote-role {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 0.2rem;
+  }
+
+  /* VISI & MISI — EDITORIAL ARCHITECTURAL LAYOUT (FULL WIDTH, NON-AI-SLOP) */
+  .about-vm {
+    background: var(--off-white);
+    padding: 6rem 0;
+    border-top: 1px solid rgba(0, 17, 40, 0.06);
+  }
+  .vm-layout {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 3.5rem;
+    align-items: stretch;
+  }
+  .vm-vision-box {
+    background: linear-gradient(155deg, #0A2342 0%, #11325C 58%, #071932 100%);
+    border: 1px solid rgba(212, 175, 55, 0.32);
+    border-radius: var(--radius-lg);
+    padding: 3.25rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 24px 56px rgba(0, 17, 40, 0.18);
+  }
+  .vm-vision-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  }
+  .vm-vision-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 85% 20%, rgba(212, 175, 55, 0.16), transparent 60%);
+    pointer-events: none;
+  }
+  .vm-vision-top {
+    position: relative;
+    z-index: 1;
+  }
+  .vm-label {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.25rem;
+  }
+  .vm-vision-box h3 {
+    font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--white);
+    margin-bottom: 1.4rem;
+  }
+  .vm-vision-box h3 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+  .vm-vision-box p {
+    font-size: 0.96rem;
+    line-height: 1.82;
+    color: var(--slate-light);
+  }
+  .vm-vision-foot {
+    position: relative;
+    z-index: 1;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.72);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .vm-vision-foot span {
+    color: var(--gold);
+  }
+
+  /* Right Column: Misi Editorial List */
+  .vm-mission-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .vm-mission-head {
+    margin-bottom: 1.75rem;
+  }
+  .vm-mission-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid rgba(0, 17, 40, 0.12);
+  }
+  .vm-mission-item {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 1.25rem;
+    align-items: start;
+    padding: 1.6rem 1.25rem 1.6rem 1rem;
+    border-bottom: 1px solid rgba(0, 17, 40, 0.12);
+    border-left: 3px solid transparent;
+    transition: background 0.25s ease, border-left-color 0.25s ease, padding-left 0.25s ease;
+  }
+  .vm-mission-item:hover {
+    background: var(--white);
+    border-left-color: var(--gold);
+    padding-left: 1.5rem;
+  }
+  .vm-num {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--gold-dim);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .vm-mission-item h4 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.35rem;
+    line-height: 1.3;
+  }
+  .vm-mission-item p {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--slate);
+  }
+
+  /* CTA BANNER — FULL WIDTH EXECUTIVE DARK CARD */
+  .about-cta-wrap {
+    background: var(--white);
+    padding: 5.5rem 0 6.5rem;
+  }
+  .about-banner {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0A2342 0%, #11325C 52%, #071932 100%);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: var(--radius-lg);
+    padding: 4rem 4.25rem;
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 3rem;
+    align-items: center;
+    box-shadow: 0 28px 64px rgba(0, 17, 40, 0.22);
+  }
+  .about-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 55% 80% at 88% 50%, rgba(212, 175, 55, 0.18), transparent 68%);
+    pointer-events: none;
+  }
+  .about-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.055;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 59px, var(--gold) 59px, var(--gold) 60px),
+      repeating-linear-gradient(90deg, transparent, transparent 59px, var(--gold) 59px, var(--gold) 60px);
+    pointer-events: none;
+  }
+  .about-banner-left {
+    position: relative;
+    z-index: 1;
+    text-align: left;
+  }
+  .about-banner h2 {
+    font-size: clamp(1.85rem, 3vw, 2.65rem);
+    font-weight: 800;
+    line-height: 1.18;
+    color: var(--white);
+    margin-bottom: 1rem;
+  }
+  .about-banner h2 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+  .about-banner p {
+    font-size: 0.96rem;
+    line-height: 1.78;
+    color: var(--slate-light);
+    max-width: 600px;
+  }
+  .about-banner-right {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.9rem;
+  }
+  .about-banner-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    width: 100%;
+    max-width: 310px;
+  }
+  .about-banner-actions .btn-primary,
+  .about-banner-actions .btn-outline {
+    width: 100%;
+    justify-content: center;
+  }
+  .about-banner-micro {
+    font-size: 0.76rem;
+    color: rgba(167, 184, 198, 0.88);
+    text-align: right;
+  }
+  .about-banner-micro span {
+    color: #34D399;
+    font-weight: 700;
+  }
+
+  @media (max-width: 1024px) {
+    .about-container { padding: 0 1.5rem; }
+    .page-hero { padding: 8rem 1.5rem 4.5rem; }
+    .story-grid,
+    .vm-layout,
+    .about-banner {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
+    .vm-vision-box { padding: 2.25rem 1.75rem; }
+    .about-banner { padding: 2.75rem 1.75rem; }
+    .about-banner-right { align-items: flex-start; }
+    .about-banner-actions { max-width: 100%; }
+    .about-banner-micro { text-align: left; }
+  }
 `;
 
-const IcoHR = () => <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
-const IcoFin = () => <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8 11l3 3 5-5"/></svg>;
-const IcoRkt = () => <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>;
-
-const TEAM = [
-  { name:'Ari', role:'Founder & CEO', bio:'HR professional dengan spesialisasi pengembangan organisasi dan talent management. Pencetus visi ekosistem 3 pilar ARRIVAR.', icon:<IcoHR/> },
-  { name:'Aisha L.', role:'Head of FinTech', bio:'Pakar teknologi finansial dan AI. Memimpin pengembangan InvestGuard — platform wealth forecasting berbasis kecerdasan buatan.', icon:<IcoFin/> },
-  { name:'Baskara', role:'VP Startup Ecosystem', bio:'Berpengalaman di industri Venture Capital. Bertanggung jawab kurasi dan pendampingan startup dalam ekosistem ARRIVAR.', icon:<IcoRkt/> },
-];
-const VALUES = [
-  { num:'01', title:'Data-Driven', body:'Setiap keputusan dan rekomendasi kami didasarkan pada data dan analisis terukur, bukan asumsi belaka.' },
-  { num:'02', title:'Holistic Growth', body:'Pertumbuhan sejati mencakup karir, finansial, dan bisnis secara bersamaan dalam satu ekosistem yang saling mendukung.' },
-  { num:'03', title:'Impact First', body:'Dampak nyata bagi masyarakat Indonesia selalu menjadi prioritas utama di atas segalanya dalam setiap produk kami.' },
+const MISSIONS = [
+  {
+    num: '01',
+    title: 'Website & Aplikasi Bisnis Siap Pakai',
+    desc: 'Menghadirkan website dan aplikasi yang cepat, kredibel, dan mudah dioperasikan oleh tim UMKM maupun korporat.',
+  },
+  {
+    num: '02',
+    title: 'Sistem Operasional & HR yang Rapi',
+    desc: 'Merapikan alur kerja harian—khususnya HR, absensi, payroll, dan kontrol keuangan—agar memangkas pekerjaan manual berulang.',
+  },
+  {
+    num: '03',
+    title: 'Dukungan Aplikasi & Skalabilitas Profit',
+    desc: 'Menyediakan ekosistem dukungan bisnis, termasuk kesiapan integrasi InvestGuard bagi usaha yang ingin memaksimalkan pertumbuhan keuntungan.',
+  },
+  {
+    num: '04',
+    title: 'Eksekusi Transparan Tanpa Ribet',
+    desc: 'Menjaga komunikasi yang jelas mulai dari pemetaan kebutuhan, estimasi pengerjaan, hingga sistem berjalan lancar di operasional Anda.',
+  },
 ];
 
 export default function About() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [showScrollTop, setShowScrollTop] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     if (location.hash) {
       const el = document.getElementById(location.hash.substring(1));
-      if (el) setTimeout(() => { const y = el.getBoundingClientRect().top + window.pageYOffset - 100; window.scrollTo({ top: y, behavior: 'smooth' }); }, 100);
-    } else { window.scrollTo(0, 0); }
-    const handle = () => { setIsScrolled(window.scrollY > 40); setShowScrollTop(window.scrollY > 400); };
-    window.addEventListener('scroll', handle);
-    const obs = new IntersectionObserver((entries) => entries.forEach((e, i) => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('visible'), i * 80); obs.unobserve(e.target); } }), { threshold: 0.07 });
-    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-    return () => window.removeEventListener('scroll', handle);
+      if (el) {
+        setTimeout(() => {
+          const y = el.getBoundingClientRect().top + window.pageYOffset - 100;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }, 100);
+      }
+    } else {
+      window.scrollTo(0, 0);
+    }
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e, i) => {
+          if (e.isIntersecting) {
+            setTimeout(() => e.target.classList.add('visible'), i * 80);
+            obs.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.07 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
   }, [location]);
 
   return (
     <>
+      <style>{BRAND_CSS}</style>
       <style>{css}</style>
       <Helmet>
-        <title>Tentang Kami — Visi, Misi & Tim | ARRIVAR.id</title>
-        <meta name="description" content="Kenali PT ARRIVAR INDONESIA. Ekosistem digital pertama yang mensinergikan Career Development, Financial Intelligence, dan Startup Funding di Indonesia." />
+        <title>Tentang Kami — Visi &amp; Misi | ARRIVAR.id</title>
+        <meta
+          name="description"
+          content="Kenali PT ARRIVAR INDONESIA — mitra solusi ekosistem digital untuk pembuatan website & aplikasi, sistem operasional & HR, serta dukungan pertumbuhan bisnis."
+        />
       </Helmet>
 
-      <nav id="navbar" className={isScrolled ? 'scrolled' : ''}>
-        <Link to="/" className="nav-logo"><img src="/logo.png" alt="ARRIVAR Logo" /><span>ARRIVAR<em>.id</em></span></Link>
-        <ul className="nav-links">
-          <li><Link to="/">Beranda</Link></li>
-          <li><Link to="/catalog">Katalog</Link></li>
-          <li><Link to="/services">Layanan</Link></li>
-          <li><Link to="/community">Komunitas</Link></li>
-          <li><a href="#kontak" className="nav-cta">Hubungi Kami</a></li>
-        </ul>
-      </nav>
+      <Navbar />
 
       <section className="page-hero">
         <div className="page-hero-inner">
-          <span className="eyebrow reveal">Tentang PT ARRIVAR INDONESIA</span>
-          <h1 className="reveal">Kami Membangun <em>Indonesia yang Lebih Maju</em></h1>
-          <div className="accent-bar reveal" />
-          <p className="reveal">ARRIVAR didirikan atas keyakinan bahwa pertumbuhan sejati lahir ketika karir, finansial, dan bisnis berkembang bersama — dalam satu ekosistem yang saling mendukung dan terintegrasi.</p>
+          <div className="page-hero-pill reveal">
+            <span />
+            TENTANG PT ARRIVAR INDONESIA
+          </div>
+          <h1 className="reveal">
+            Membangun Sistem Digital yang <em>Membuat Bisnis Berjalan Lancar</em>
+          </h1>
+          <p className="reveal">
+            ARRIVAR hadir sebagai mitra strategis bagi pemilik usaha dan profesional yang ingin merapikan operasional, memperkuat kehadiran digital, dan menumbuhkan bisnis secara terukur.
+          </p>
         </div>
       </section>
 
-      <section className="section" style={{background:'#fff'}}>
-        <div className="container">
+      <section className="about-story">
+        <div className="about-container">
           <div className="story-grid">
             <div>
-              <span className="eyebrow reveal">Latar Belakang</span>
-              <h2 className="section-title reveal">Mengapa <em>ARRIVAR</em> Hadir?</h2>
+              <span className="section-eyebrow reveal">Latar Belakang</span>
+              <h2 className="section-title reveal">
+                Mengapa <em>ARRIVAR</em> Hadir?
+              </h2>
               <div className="gold-bar reveal" />
-              <p style={{fontSize:'.93rem',lineHeight:1.85,color:'var(--slate)',marginBottom:'1.5rem'}} className="reveal">Banyak profesional bekerja keras setiap hari namun merasa karirnya stagnan dan kondisi finansialnya tidak berkembang. Di sisi lain, para inovator muda sering terhenti karena kurangnya arah bisnis dan akses pendanaan yang tepat.</p>
-              <p style={{fontSize:'.93rem',lineHeight:1.85,color:'var(--slate)'}} className="reveal">ARRIVAR.id hadir untuk memecahkan kebuntuan tersebut. Melalui pendekatan berbasis data dan AI, kami mengakselerasi profesional dan bisnis Indonesia menuju kemandirian yang sesungguhnya.</p>
+              <p style={{ fontSize: '.96rem', lineHeight: 1.85, color: 'var(--slate)', marginBottom: '1.35rem' }} className="reveal">
+                Banyak bisnis sebenarnya punya produk bagus, tetapi pertumbuhannya tersendat karena operasional masih manual, sistem HR dan keuangan belum rapi, atau tampilan digitalnya belum meyakinkan calon pembeli.
+              </p>
+              <p style={{ fontSize: '.96rem', lineHeight: 1.85, color: 'var(--slate)' }} className="reveal">
+                PT ARRIVAR INDONESIA hadir untuk menjawab masalah tersebut dengan solusi yang langsung bisa dipakai—mulai dari pembuatan website &amp; aplikasi, sistem operasional perusahaan dengan spesialisasi HR, hingga dukungan ekosistem aplikasi penunjang bisnis.
+              </p>
             </div>
             <div className="reveal">
               <div className="quote-card">
-                <p className="quote-text">"Goal kami cuma satu: membantu kamu mencapai kebebasan finansial secepat mungkin, dengan membangun fundamental karir dan bisnis yang tepat."</p>
-                <div className="quote-meta"><div className="quote-name">Ari</div><div className="quote-role">Founder & CEO, ARRIVAR</div></div>
+                <p className="quote-text">
+                  "Tujuan kami sederhana: membantu bisnis Anda berjalan lebih rapi dan efisien lewat sistem digital yang tepat guna, sehingga Anda bisa fokus membesarkan usaha dan karier."
+                </p>
+                <div className="quote-meta">
+                  <div className="quote-name">Ari</div>
+                  <div className="quote-role">Founder &amp; CEO, PT ARRIVAR INDONESIA</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section vision-section" id="visi">
-        <div className="container">
-          <div style={{textAlign:'center',maxWidth:620,margin:'0 auto 4rem'}}>
-            <span className="eyebrow reveal">Landasan Perseroan</span>
-            <h2 className="section-title reveal">Visi &amp; <em>Misi</em></h2>
-            <div className="gold-bar center reveal" />
-          </div>
-          <div className="vision-grid">
-            <div className="vcard reveal">
-              <span className="vcard-icon">🎯</span>
-              <h3>Visi Perseroan</h3>
-              <p>Menjadi ekosistem akselerator terintegrasi terdepan di Indonesia yang menjembatani kesenjangan antara kompetensi profesional, kemandirian finansial, dan pertumbuhan bisnis inovatif.</p>
+      {/* VISI & MISI — FULL WIDTH EDITORIAL SPLIT */}
+      <section className="about-vm" id="visi">
+        <div className="about-container">
+          <div className="vm-layout">
+            <div className="vm-vision-box reveal">
+              <div className="vm-vision-top">
+                <span className="vm-label">Visi Perseroan</span>
+                <h3>
+                  Ekosistem Digital Terpadu untuk <em>Bisnis yang Rapi &amp; Bertumbuh</em>
+                </h3>
+                <p>
+                  Menjadi mitra ekosistem digital terdepan di Indonesia yang membantu perusahaan merapikan operasional, mempercepat kinerja tim, dan menciptakan pertumbuhan usaha serta karier yang terukur.
+                </p>
+              </div>
+              <div className="vm-vision-foot">
+                <span>PT ARRIVAR INDONESIA</span>
+                <div>Web &amp; App · Sistem Operasional · Scale-Up</div>
+              </div>
             </div>
-            <div className="vcard reveal">
-              <span className="vcard-icon">🚀</span>
-              <h3>Misi Perseroan</h3>
-              <ul className="mlist">
-                {['Menyelenggarakan jasa pelatihan dan bimbingan karir untuk meningkatkan daya saing tenaga kerja nasional','Mengembangkan platform digital berbasis AI untuk literasi dan manajemen finansial masyarakat Indonesia','Bertindak sebagai fasilitator antara startup inovatif dan akses pendanaan modal ventura','Membangun solusi digital berkualitas tinggi (website, aplikasi, tools) untuk individu dan korporat'].map((t,i)=>(
-                  <li key={i}><span className="mcheck"/>{t}</li>
+
+            <div className="vm-mission-col">
+              <div className="vm-mission-head reveal">
+                <span className="section-eyebrow">Misi &amp; Fokus Eksekusi</span>
+                <h2 className="section-title" style={{ marginBottom: 0 }}>
+                  Langkah Nyata yang <em>Kami Jalankan</em>
+                </h2>
+              </div>
+
+              <div className="vm-mission-list">
+                {MISSIONS.map((m) => (
+                  <div className="vm-mission-item reveal" key={m.num}>
+                    <div className="vm-num">{m.num}</div>
+                    <div>
+                      <h4>{m.title}</h4>
+                      <p>{m.desc}</p>
+                    </div>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section values-section">
-        <div className="container">
-          <div style={{textAlign:'center',maxWidth:580,margin:'0 auto 4rem',position:'relative',zIndex:1}}>
-            <span className="eyebrow reveal">Prinsip Kami</span>
-            <h2 className="section-title light reveal">Nilai yang <em>Kami Pegang</em></h2>
-            <div className="gold-bar center reveal" />
-          </div>
-          <div className="values-grid">
-            {VALUES.map(v=>(
-              <div className="vval reveal" key={v.num}>
-                <div className="vval-num">{v.num}</div>
-                <div className="vval-title">{v.title}</div>
-                <div className="vval-body">{v.body}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* FULL-WIDTH EXECUTIVE CTA BANNER */}
+      <section className="about-cta-wrap" id="kontak">
+        <div className="about-container">
+          <div className="about-banner reveal">
+            <div className="about-banner-left">
+              <span className="section-eyebrow">Mulai Kolaborasi</span>
+              <h2>
+                Siap Merapikan Sistem &amp; <em>Menumbuhkan Bisnis Anda?</em>
+              </h2>
+              <p>
+                Ceritakan kebutuhan website, sistem operasional HR, atau rencana pengembangan usaha Anda. Kami bantu petakan solusi yang paling efisien dan langsung bisa dijalankan.
+              </p>
+            </div>
 
-      <section className="section" id="tim" style={{background:'#fff'}}>
-        <div className="container">
-          <div style={{textAlign:'center',maxWidth:620,margin:'0 auto 4rem'}}>
-            <span className="eyebrow reveal">Para Ahli di Balik Layar</span>
-            <h2 className="section-title reveal">Tim <em>Kepemimpinan</em></h2>
-            <div className="gold-bar center reveal" />
-            <p style={{fontSize:'.93rem',lineHeight:1.85,color:'var(--slate)',margin:'0 auto'}} className="reveal">Dibangun oleh profesional berpengalaman lintas industri dengan dedikasi penuh untuk memajukan ekosistem ekonomi Indonesia.</p>
-          </div>
-          <div className="team-grid">
-            {TEAM.map(m=>(
-              <div className="tcard reveal" key={m.name}>
-                <div className="tavatar">{m.icon}</div>
-                <div className="tname">{m.name}</div>
-                <div className="trole">{m.role}</div>
-                <p className="tbio">{m.bio}</p>
+            <div className="about-banner-right">
+              <div className="about-banner-actions">
+                <a
+                  href={buildWaLink('Halo ARRIVAR Indonesia, saya ingin berdiskusi mengenai solusi digital dan sistem operasional untuk bisnis saya.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary"
+                >
+                  Hubungi via WhatsApp →
+                </a>
+                <Link to="/services" className="btn-outline">
+                  Lihat Layanan Kami →
+                </Link>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="kontak" style={{background:'var(--off-white)',borderTop:'1px solid rgba(212,175,55,.12)'}}>
-        <div className="container">
-          <div className="reveal" style={{textAlign:'center',maxWidth:640,margin:'0 auto'}}>
-            <span className="eyebrow">Bergabung Bersama Kami</span>
-            <h2 className="section-title">Siap Tumbuh Bersama <em>ARRIVAR</em>?</h2>
-            <div className="gold-bar center" />
-            <p style={{fontSize:'.93rem',lineHeight:1.85,color:'var(--slate)',maxWidth:520,margin:'0 auto 2.5rem'}}>Baik sebagai klien, mitra, atau bagian dari tim — pintu ARRIVAR selalu terbuka untuk kolaborasi yang bermakna.</p>
-            <div style={{display:'flex',gap:'1rem',justifyContent:'center',flexWrap:'wrap'}}>
-              <Link to="/catalog" style={{display:'inline-flex',alignItems:'center',background:'var(--gold)',color:'var(--navy)',fontFamily:'var(--ff)',fontWeight:700,fontSize:'.82rem',letterSpacing:'.07em',textTransform:'uppercase',padding:'.9rem 2.1rem',borderRadius:'var(--radius-sm)',textDecoration:'none'}}>Lihat Katalog →</Link>
-              <a href="mailto:admin@arrivar.id" style={{display:'inline-flex',alignItems:'center',background:'transparent',color:'var(--navy)',fontFamily:'var(--ff)',fontWeight:600,fontSize:'.82rem',letterSpacing:'.07em',textTransform:'uppercase',padding:'.9rem 2.1rem',borderRadius:'var(--radius-sm)',border:'1.5px solid rgba(0,24,42,.2)',textDecoration:'none'}}>Hubungi Kami</a>
+              <div className="about-banner-micro">
+                <span>●</span> Respon cepat • Bebas tanya-tanya dulu
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <footer>
-        <div className="footer-inner">
-          <div className="footer-top">
-            <div className="fbrand"><div className="fbrand-name">ARRIVAR<span>.id</span></div><p>Ekosistem digital pertama di Indonesia untuk karir, finansial, dan startup — dalam satu platform terintegrasi.</p><div className="fsocials"><a href="https://www.linkedin.com/company/arrivar-id" target="_blank" rel="noopener noreferrer" className="social-link">in</a><a href="https://www.instagram.com/arrivar.id" target="_blank" rel="noopener noreferrer" className="social-link">ig</a><a href="https://www.threads.com/@arrivar.id" target="_blank" rel="noopener noreferrer" className="social-link">tr</a></div></div>
-            <div className="fcol"><h4>Ekosistem</h4><ul><li><Link to="/catalog">Katalog Produk</Link></li><li><Link to="/community">Komunitas</Link></li><li><Link to="/services">Layanan Jasa</Link></li><li><a href="https://www.investguard.id" target="_blank" rel="noopener noreferrer">InvestGuard App</a></li></ul></div>
-            <div className="fcol"><h4>Perusahaan</h4><ul><li><Link to="/about">Tentang Kami</Link></li><li><Link to="/privacy">Kebijakan Privasi</Link></li><li><Link to="/legal">Syarat &amp; Ketentuan</Link></li><li><Link to="/career">Karir</Link></li></ul></div>
-            <div className="fcol"><h4>Kontak</h4><ul><li><a href="mailto:admin@arrivar.id">admin@arrivar.id</a></li><li><a href="#">Jakarta, Indonesia</a></li><li><a href="https://www.arrivar.id">PT ARRIVAR INDONESIA</a></li></ul></div>
-          </div>
-          <div className="fbottom"><p>© 2026 <span>PT ARRIVAR INDONESIA</span>. All rights reserved.</p><p>Empowering Indonesia's Future — <span>Career · Financial · Startup</span></p></div>
-        </div>
-      </footer>
-      <button className={`scroll-top${showScrollTop?' visible':''}`} onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>↑</button>
+      <Footer />
+      <ScrollTop />
     </>
   );
 }
