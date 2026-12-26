@@ -440,14 +440,14 @@ export default function Home() {
     <>
       <style>{BRAND_CSS}</style>
       <style>{css}</style>
-      <Helmet>
-        <title>ARRIVAR Indonesia — Solusi untuk Ekosistem Digital, Operasional &amp; Bisnis</title>
-        <meta
-          name="description"
-          content="ARRIVAR Indonesia menghadirkan solusi praktis untuk pembuatan website & aplikasi, sistem operasional & HR siap pakai, serta dukungan aplikasi penunjang bisnis."
-        />
-        <script type="application/ld+json">{JSON.stringify(websiteSchema)}</script>
-      </Helmet>
+<Helmet>
+  <title>Arrivar.id — Jasa Pembuatan Website, Aplikasi &amp; Template Sistem Kerja | Arrivar Indonesia</title>
+  <meta
+    name="description"
+    content="Arrivar.id (PT ARRIVAR INDONESIA) menghadirkan jasa pembuatan website, pembuatan aplikasi custom, template kerja, dan template sistem operasional perusahaan & HR siap pakai."
+  />
+  <link rel="canonical" href="https://arrivar.id/" />
+</Helmet>
 
       <Navbar />
 

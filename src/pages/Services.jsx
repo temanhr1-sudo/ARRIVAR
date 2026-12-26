@@ -701,13 +701,14 @@ export default function Services() {
     <>
       <style>{BRAND_CSS}</style>
       <style>{css}</style>
-      <Helmet>
-        <title>Layanan, Live Demo &amp; Paket Harga | ARRIVAR.id</title>
-        <meta
-          name="description"
-          content="Lihat live demo interaktif dan paket harga transparan untuk pembuatan website, aplikasi custom, sistem operasional & HR, serta dukungan bisnis dari ARRIVAR Indonesia."
-        />
-      </Helmet>
+<Helmet>
+  <title>Jasa Pembuatan Website, Aplikasi &amp; Template Sistem Operasional | Arrivar.id</title>
+  <meta
+    name="description"
+    content="Lihat live demo dan paket harga jasa pembuatan website, pembuatan aplikasi bisnis, template kerja HR & payroll, serta template sistem operasional dari Arrivar Indonesia."
+  />
+  <link rel="canonical" href="https://arrivar.id/services" />
+</Helmet>
 
       <Navbar />
 

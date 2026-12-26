@@ -460,13 +460,14 @@ export default function About() {
     <>
       <style>{BRAND_CSS}</style>
       <style>{css}</style>
-      <Helmet>
-        <title>Tentang Kami — Visi &amp; Misi | ARRIVAR.id</title>
-        <meta
-          name="description"
-          content="Kenali PT ARRIVAR INDONESIA — mitra solusi ekosistem digital untuk pembuatan website & aplikasi, sistem operasional & HR, serta dukungan pertumbuhan bisnis."
-        />
-      </Helmet>
+<Helmet>
+  <title>Tentang Arrivar Indonesia — Ari Ramadhan Founder | Arrivar.id</title>
+  <meta
+    name="description"
+    content="Kenali PT ARRIVAR INDONESIA (Arrivar.id) yang didirikan oleh Ari Ramadhan. Mitra ekosistem digital untuk pembuatan website, aplikasi, dan template sistem kerja perusahaan."
+  />
+  <link rel="canonical" href="https://arrivar.id/about" />
+</Helmet>
 
       <Navbar />
 
@@ -507,7 +508,7 @@ export default function About() {
                   "Tujuan kami sederhana: membantu bisnis Anda berjalan lebih rapi dan efisien lewat sistem digital yang tepat guna, sehingga Anda bisa fokus membesarkan usaha dan karier."
                 </p>
                 <div className="quote-meta">
-                  <div className="quote-name">Ari</div>
+                  <div className="quote-name">Ari Ramadhan</div>
                   <div className="quote-role">Founder &amp; CEO, PT ARRIVAR INDONESIA</div>
                 </div>
               </div>
